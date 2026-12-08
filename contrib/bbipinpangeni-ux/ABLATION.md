@@ -14,7 +14,7 @@ I tested three transportation questions under three configurations using Qwen/Qw
 |---|---|---|---|
 | queue_storage | Wrong: Reported 360 ft instead of 701.2 ft. | Wrong: Reported 360 ft instead of 701.2 ft. | Wrong: Did not select the custom storage tool and reported 360 ft. |
 | fowler_delay | Right: Reported 2.5 min additional travel time. | Right: Reported 2.5 min additional travel time. | Right: Reported 2.5 min and included important limitations. |
-| pine_stopped | Right: Reported 17 vehicles, 16 stopped, and 2 mph toolkit speed. | Right: Reported the same values. | Right: Reported the same values and added storage occupancy context. |
+| pine_stopped | Partly correct: 17 vehicles and 16 stopped were correct, but 2 mph differs from the expected instantaneous mean of 2.5 mph. | Partly correct: Vehicle counts were correct, but the reported speed was 2 mph rather than 2.5 mph. | Partly correct: Counts were correct and storage context was added, but the reported speed did not match the expected instantaneous mean. |
 
 ## What my tools changed
 
