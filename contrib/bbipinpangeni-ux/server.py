@@ -37,9 +37,19 @@ from mcp.types import ToolAnnotations
 ABLATION = os.environ.get('ABLATION', 'full')
 
 MY_INSTRUCTIONS = (
-    # ---- your part: what your tools add, and when to use them
-    'For what each lane at a stop line serves and holds, use lane_use: it names lanes by movement, from the '
-    'median to the curb.')
+    "Use worst_queue_analysis when asked for the maximum observed queue "
+    "over an analysis period. This tool advances the simulation and is not read-only. "
+    "Use upstream_spillback_assessment when asked about queue occupancy, "
+    "available storage, remaining storage, or spillback risk at an intersection approach. "
+    "Use corridor_delay_assessment when asked about corridor travel time, "
+    "free-flow travel time, or additional travel-time delay. "
+    "Use approach_speed_assessment when asked about approach mean vehicle speed "
+    "or the number of stopped vehicles. "
+    "Distinguish snapshot conditions from maximum values over an analysis period. "
+    "Do not treat queue occupancy as proof of physical spillback. "
+    "Do not attribute baseline traffic delay to a construction lane closure "
+    "that is not represented in the simulation."
+)
 INSTRUCTIONS = base.INSTRUCTIONS + (' ' + MY_INSTRUCTIONS if ABLATION == 'full' else '')
 
 

@@ -80,3 +80,14 @@ The change therefore did not improve tool selection in this experiment. This sug
 ## Optional: the same question in Claude
 
 Not performed.
+
+## Additional thinking-on experiment
+
+**Transcript:** [runs/q3_thinking.md](runs/q3_thinking.md)
+
+I also tested Question 3 using Qwen/Qwen3-1.7B with thinking enabled. The agent successfully called `start_live` and `corridor_delay_assessment`, and its MCP transcript recorded the tool interactions.
+
+However, during its second reasoning step, the model exhausted the 2,048-token generation limit before producing a final answer. The run therefore did not satisfy the completed-answer requirement.
+
+This result illustrates a practical limitation of running a reasoning model on a CPU-constrained Codespace with a restricted generation budget. I retained the original completed Q3 response rather than presenting the unfinished reasoning as a final answer.
+
