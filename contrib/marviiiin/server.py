@@ -37,9 +37,9 @@ from mcp.types import ToolAnnotations
 ABLATION = os.environ.get('ABLATION', 'full')
 
 MY_INSTRUCTIONS = (
-    # ---- your part: what your tools add, and when to use them
-    'For what each lane at a stop line serves and holds, use lane_use: it names lanes by movement, from the '
-    'median to the curb.')
+    # ---- STUDENT: DRAFT wording written by an AI assistant; check it and explain it in DESIGN.md.
+    'For how many vehicles each movement at a signal approach actually serves (veh/h, veh/h per lane, green per '
+    'cycle), use movement_flow. For whether lanes are lost after the intersection, use lane_drop_check.')
 INSTRUCTIONS = base.INSTRUCTIONS + (' ' + MY_INSTRUCTIONS if ABLATION == 'full' else '')
 
 
