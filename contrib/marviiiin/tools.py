@@ -24,10 +24,26 @@ import measure as M
 # The student's rules (KNOWLEDGE.md). Each constant names its rule.
 # ----------------------------------------------------------------------------------------------------------------
 
-# Rule 1 (STUDENT): the capacity rule the measured per-lane flow is judged against. Until it is filled in, the tool
-# reports the measurements and says plainly that no capacity verdict is given.
-#   CAPACITY_RULE = dict(name='...', source='...', verdict=lambda m: 'text')   # m: one movement's measurements
-CAPACITY_RULE = None
+# Rule 1 (student, stated 2026-12-11): "find the capacity from traffic flow theory ... flag a problem when it goes
+# beyond that capacity". Source the student chose: Traffic Flow Theory book (2024, course notes): capacity of one lane
+# with a triangular fundamental diagram, Q = Kwu/(w + u) (book p. 35, Definition; Eq. 2.9, p. 50), with the course's
+# arterial parameters w = 20 km/h, K = 150 veh/km, u = 80 km/h (book p. 69, note to the Chapter 2 problems).
+TFT_W_KMH, TFT_K_VPKM, TFT_U_ARTERIAL_KMH = 20.0, 150.0, 80.0
+LANE_CAPACITY_VPHPL = TFT_K_VPKM * TFT_W_KMH * TFT_U_ARTERIAL_KMH / (TFT_W_KMH + TFT_U_ARTERIAL_KMH)
+
+
+def _capacity_verdict(m):
+    q = m['flow_vphpl']
+    if q is None:
+        return 'capacity check: no flow measured'
+    word = 'ABOVE CAPACITY' if q > LANE_CAPACITY_VPHPL else 'within capacity'
+    return f'{word}: {q:,.0f} of {LANE_CAPACITY_VPHPL:,.0f} veh/h/lane ({q / LANE_CAPACITY_VPHPL:.0%})'
+
+
+CAPACITY_RULE = dict(name=f'one lane carries at most Q = Kwu/(w+u) = {LANE_CAPACITY_VPHPL:,.0f} veh/h '
+                          f'(triangular fundamental diagram, arterial: w 20 km/h, K 150 veh/km, u 80 km/h)',
+                     source='Traffic Flow Theory course book, 2024, p. 35, Eq. 2.9 and p. 69',
+                     verdict=_capacity_verdict)
 
 # Rule 2 (student, stated 2026-12-11): "A lane drop is when in lane is higher than out lane."
 #   STUDENT: confirm which "out" is meant. 'receiving' = the first edge after the intersection (what is coded);
