@@ -27,21 +27,13 @@ returns, and why it is useful to the person in section 1: what transportation kn
 data or the toolkit lacks (point to your rules in KNOWLEDGE.md by number). Why did you split the work this way, and
 what did you leave out? -->
 
-One tool, `lane_use`, answers "what is each lane at this stop line doing right now?" It returns one line per lane,
-from the median to the curb. Each line names the movement the lane serves, then gives its vehicles, stopped vehicles
-and speed.
+`movement_flow`: He will look at the throughput from various phases; if the throughput is very low, causing
+spillbacks, then he has to make adjustments to the phase that is too short, to maximize throughput. Check the flow
+rate and density on the through and all the bounds (south, north, etc.). Use the capacity rule from traffic flow
+theory and flag a problem when it goes beyond that capacity requirement (rule 1).
 
-The toolkit's `get_approach_state` gives the queue for a whole approach, which is the right number for spillback.
-It does not say which lane holds the queue, and that is the question in section 1. SUMO's own per-lane readings
-are worse than nothing for this engineer. They use ids like `1427109930#0_4`, count lanes from the curb, and report
-the speed limit on an empty lane. The tool carries what a signal engineer knows. Lanes are named by the movement
-they serve, the way lane groups are (rule 1). A lane that serves no movement is not an approach lane (rule 2). An
-empty lane has no speed (rule 3). "Stopped" needs one stated definition (rule 4). And a reading during the warm-up
-says nothing about the peak (rule 5).
-
-I kept it to one moment on the edge at the stop line. A queue rises and falls every cycle, and the maximum over
-the hour is a different question with a different tool. I left out the queue over the whole block, because
-`get_approach_state` already has it.
+`lane_drop_check`: Check the lane numbers to ensure there is no sharp decline in the lanes, which causes an increase
+in congestion at the flow. A lane drop is when the in lanes are higher than the out lanes (rule 2).
 
 ## 3. The descriptions
 
