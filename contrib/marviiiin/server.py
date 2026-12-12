@@ -39,7 +39,8 @@ ABLATION = os.environ.get('ABLATION', 'full')
 MY_INSTRUCTIONS = (
     # ---- STUDENT: DRAFT wording written by an AI assistant; check it and explain it in DESIGN.md.
     'For how many vehicles each movement at a signal approach actually serves (veh/h, veh/h per lane, green per '
-    'cycle), use movement_flow. For whether lanes are lost after the intersection, use lane_drop_check.')
+    'cycle), use movement_flow. For whether lanes are lost after the intersection, use lane_drop_check. '
+    'If no intersection is named, call these tools with "all"; do not ask.')
 INSTRUCTIONS = base.INSTRUCTIONS + (' ' + MY_INSTRUCTIONS if ABLATION == 'full' else '')
 
 
