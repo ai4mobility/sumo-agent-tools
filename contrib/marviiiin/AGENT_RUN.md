@@ -33,7 +33,7 @@ the `tools/call` request and response; and what the model reads back in `<tool_r
 
 > The user's question about whether an intersection is designed properly requires specific details such as the intersection's name, signal timing, movement flow, or lane drop issues. Without this information, I cannot call the necessary tools to assess the design. Please provide the intersection name and specific concerns (e.g., signal timing, lane usage, throughput) to proceed.
 
-**My grade:** TODO (correct, partly correct or wrong, and why: check it against the tool results and what you know)
+**My grade:** Partly correct, 20/100. The model called no tool and asked for the intersection name instead of answering. My rule: 100 if the answer follows the tool results and the principles and equations; otherwise scaled down by how far it deviates, to 0 at the lowest.
 
 ### Question 2: it needs two or more tools together
 
@@ -54,7 +54,7 @@ the `tools/call` request and response; and what the model reads back in `<tool_r
 > 
 > Let me know your specific concern!
 
-**My grade:** TODO
+**My grade:** Partly correct, 30/100. The model called no tool; it asked which issue to analyse and listed the tools it could use. My rule: 100 if the answer follows the tool results and the principles and equations; otherwise scaled down by how far it deviates, to 0 at the lowest.
 
 ### Question 3: the data cannot fully answer it
 
@@ -84,7 +84,7 @@ that on, or fill the gap?)
 > 
 > **Conclusion**: Traffic flow is stable with no significant lane drops causing congestion. The simulation confirms normal throughput and density. Ensure the live simulation continues until the analysis hour (4500 s) for full results.
 
-**My grade:** TODO
+**My grade:** Partly correct, 50/100. The flows, lanes and lane-drop findings match the tool results, but the model checked only EB and WB, not NB and SB as asked, and gave the WB left a density of 6 veh/lane-mile (6 is the vehicle count; the tool gave 8 veh/lane-mile for the approach). My rule: 100 if the answer follows the tool results and the principles and equations; otherwise scaled down by how far it deviates, to 0 at the lowest.
 
 ## One fix I made
 
