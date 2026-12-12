@@ -53,6 +53,25 @@ LANE_DROP_OUT = 'receiving'
 WINDOW_S = 900                      # flows are counted over the last 15 min (a toolkit-style window; STUDENT: confirm)
 
 
+def _targets(intersection, approach):
+    """Fix B: "all" for intersection and/or approach expands to every Fowler signal / every approach, so the model
+    can answer a question that names no intersection without asking for one."""
+    sigs = (list(T._intersections()) if str(intersection).strip().lower() == 'all' else [intersection])
+    out = []
+    for name in sigs:
+        if str(approach).strip().upper() == 'ALL':
+            tid, _ = T._resolve(name)
+            out += [(name, a) for a in sorted(T._approaches(tid))]
+        else:
+            out.append((name, approach))
+    return out
+
+
+def _each(fn, intersection, approach, *rest):
+    parts = [fn(i, a, *rest) for i, a in _targets(intersection, approach)]
+    return '\n\n'.join(parts)
+
+
 def _fmt(x, nd=0):
     return 'not measured' if x is None else f'{x:,.{nd}f}'
 
@@ -60,7 +79,7 @@ def _fmt(x, nd=0):
 # ----------------------------------------------------------------------------------------------------------------
 # Tool 1: movement_flow
 # ----------------------------------------------------------------------------------------------------------------
-def movement_flow(intersection: str, approach: str, window_minutes: int = 15) -> str:
+def movement_flow(intersection: str = 'all', approach: str = 'all', window_minutes: int = 15) -> str:
     """DRAFT (STUDENT: check every sentence, then explain it in DESIGN.md section 3). Throughput of one signal
     approach, by movement, counted where vehicles actually cross the stop line in the live Fowler Ave simulation.
     intersection: cross streets, e.g. "Fowler & Bruce B Downs" (see list_intersections); approach: EB, WB, NB or SB
@@ -70,10 +89,18 @@ def movement_flow(intersection: str, approach: str, window_minutes: int = 15) ->
     on the approach block in vehicles per lane-mile. Counts start when the simulation starts; a window longer than
     the time run is cut short and says so. One run, one seed: a measurement, not a field count. Use this for "how
     much is each phase actually serving"; for queue length or spillback use get_approach_state; for the timing
-    plan itself use get_signal_plan. Read-only: time does not pass."""
+    plan itself use get_signal_plan. If the question names no intersection or direction, pass "all" (the default)
+    to get every Fowler signal and every approach in one call. Read-only: time does not pass."""
     T._need_live()
     if not 1 <= window_minutes <= 60:
         return 'Rejected: window_minutes must be 1-60.'
+    try:
+        return _each(_movement_flow_one, intersection, approach, window_minutes)
+    except ValueError as e:
+        return f'Error: {e} Use one of those, or "all".'
+
+
+def _movement_flow_one(intersection, approach, window_minutes):
     try:
         r = M.reading(intersection, approach, window_minutes * 60)
     except ValueError as e:
@@ -100,7 +127,11 @@ def movement_flow(intersection: str, approach: str, window_minutes: int = 15) ->
             f'{_fmt(d["veh_per_lane_mile"])} veh/lane-mile.{cap}')
 
 
-def movement_flow_plain(intersection: str, approach: str) -> str:
+def movement_flow_plain(intersection: str = 'all', approach: str = 'all') -> str:
+    return _each(_movement_flow_plain_one, intersection, approach)
+
+
+def _movement_flow_plain_one(intersection, approach):
     """The baseline: what TraCI gives without a stop-line counter. Vehicles on each lane right now and SUMO's lane
     flow guess; no movements, no green, no window."""
     tid, _ = T._resolve(intersection)
@@ -109,15 +140,18 @@ def movement_flow_plain(intersection: str, approach: str) -> str:
                      f'occupancy {traci.lane.getLastStepOccupancy(l.getID()):.3f}' for l in edge.getLanes())
 
 
-def movement_flow_raw(intersection: str, approach: str, window_minutes: int = 15) -> str:
+def movement_flow_raw(intersection: str = 'all', approach: str = 'all', window_minutes: int = 15) -> str:
     """The same reading as movement_flow, returned raw as JSON."""
     T._need_live()
     try:
-        r = M.reading(intersection, approach, window_minutes * 60)
+        rs = []
+        for i, a in _targets(intersection, approach):
+            r = M.reading(i, a, window_minutes * 60)
+            r.pop('downstream_through', None)
+            rs.append(r)
     except ValueError as e:
         return f'Error: {e}'
-    r.pop('downstream_through', None)
-    return json.dumps(r)
+    return json.dumps(rs[0] if len(rs) == 1 else rs)
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -132,7 +166,7 @@ def _drop(intersection, approach, movement):
     return tid, name, d
 
 
-def lane_drop_check(intersection: str, approach: str, movement: str = 'through') -> str:
+def lane_drop_check(intersection: str = 'all', approach: str = 'all', movement: str = 'through') -> str:
     """DRAFT (STUDENT: check every sentence, then explain it in DESIGN.md section 3). Whether a movement leaving a
     Fowler Ave signal loses lanes: the lanes at the stop line that serve the movement, against the lanes on the
     street it enters. intersection: cross streets, e.g. "Fowler & Bruce B Downs" (see list_intersections); approach:
@@ -140,9 +174,17 @@ def lane_drop_check(intersection: str, approach: str, movement: str = 'through')
     than leave. Returns the verdict either way, the lanes in and out, and every change in lane count from the stop
     line to the next signal with its distance in feet. Read from the network geometry, not from traffic: it says
     nothing about whether the drop causes a queue now (for that use get_approach_state or movement_flow). Read-only:
-    time does not pass, and no simulation needs to be running."""
+    time does not pass, and no simulation needs to be running. If the question names no intersection or direction,
+    pass "all" (the default) to check every Fowler signal and every approach in one call."""
     if movement not in ('through', 'left', 'right'):
         return 'Rejected: movement must be through, left or right.'
+    try:
+        return _each(_lane_drop_one, intersection, approach, movement)
+    except ValueError as e:
+        return f'Error: {e} Use one of those, or "all".'
+
+
+def _lane_drop_one(intersection, approach, movement):
     try:
         tid, name, d = _drop(intersection, approach, movement)
     except ValueError as e:
@@ -168,7 +210,11 @@ def lane_drop_check(intersection: str, approach: str, movement: str = 'through')
             f'way: ' + ('; '.join(steps) if steps else 'no change') + '. From the network geometry, not traffic.')
 
 
-def lane_drop_check_plain(intersection: str, approach: str) -> str:
+def lane_drop_check_plain(intersection: str = 'all', approach: str = 'all') -> str:
+    return _each(_lane_drop_check_plain_one, intersection, approach)
+
+
+def _lane_drop_check_plain_one(intersection, approach):
     """The baseline: the lane counts of the approach edge and of each edge leaving the intersection, as SUMO stores
     them, with no movement or direction attached."""
     tid, _ = T._resolve(intersection)
@@ -177,22 +223,29 @@ def lane_drop_check_plain(intersection: str, approach: str) -> str:
     return f'{e.getID()}: {e.getLaneNumber()} lanes\n' + '\n'.join(f'{o.getID()}: {o.getLaneNumber()} lanes' for o in out)
 
 
-def lane_drop_check_raw(intersection: str, approach: str, movement: str = 'through') -> str:
+def lane_drop_check_raw(intersection: str = 'all', approach: str = 'all', movement: str = 'through') -> str:
     """The same reading as lane_drop_check, returned raw as JSON."""
     try:
-        tid, name, d = _drop(intersection, approach, movement)
+        rs = []
+        for i, a in _targets(intersection, approach):
+            tid, name, d = _drop(i, a, movement)
+            rs.append({'tls': tid, 'approach': a, **(d or {'movement': movement, 'stop_line_lanes': 0})})
     except ValueError as e:
         return f'Error: {e}'
-    return json.dumps({'tls': tid, 'approach': approach, **(d or {'movement': movement, 'stop_line_lanes': 0})})
+    return json.dumps(rs[0] if len(rs) == 1 else rs)
 
 
 # ----------------------------------------------------------------------------------------------------------------
 TOOLS = [movement_flow, lane_drop_check]
 READ_ONLY = {'movement_flow', 'lane_drop_check'}
+_INT_ALL = dict(T._INT, description='Cross streets, e.g. "Fowler & McKinley" (see list_intersections), or "all" for '
+                  'every signal', default='all', _opt=True)
+_APP_ALL = dict(type='string', enum=['EB', 'WB', 'NB', 'SB', 'all'], description='Direction of travel, or "all"',
+                default='all', _opt=True)
 SCHEMAS = {
-    'movement_flow': T._S(intersection=dict(T._INT), approach=dict(T._APP),
+    'movement_flow': T._S(intersection=dict(_INT_ALL), approach=dict(_APP_ALL),
                           window_minutes=dict(type='integer', minimum=1, maximum=60, default=15)),
-    'lane_drop_check': T._S(intersection=dict(T._INT), approach=dict(T._APP),
+    'lane_drop_check': T._S(intersection=dict(_INT_ALL), approach=dict(_APP_ALL),
                             movement=dict(type='string', enum=['through', 'left', 'right'], default='through')),
 }
 
