@@ -17,9 +17,9 @@ The three setups:
 
 | Question | A. Without your tools | B. Your tools, plain | C. Your tools as written |
 |---|---|---|---|
-| pine_queue_lane | ? | ? | ? |
-| pine_empty_speed | ? | ? | ? |
-| mckinley_warmup | ? | ? | ? |
+| BBD_PD_queue_approach | right: The southbound approach at Bruce B Downs & USF Pine Dr does not experience queue spillback. The queue fills 34% of the storage, while the verified results show 33.9%. | right: The southbound approach at Bruce B Downs & USF Pine Dr experiences no queue spillback. The queue fills 34% of the storage, while the verified results show 33.9%. | ? |
+| BBD_PD_queue_Intersection | ? | ? | ? |
+| Fowler_MC_queue_approach | ? | ? | ? |
 
 ## What my tools changed
 

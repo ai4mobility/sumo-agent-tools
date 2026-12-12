@@ -4,55 +4,34 @@
  "max_steps": 8,
  "questions": [
   {
-   "id": "pine_queue_lane",
-   "question": "The Fowler Ave simulation is running and is at 1,800 s. Which southbound lane at Bruce B Downs & USF Pine Dr is holding the queue?",
-   "answer": "The left-turn lane on the median side: 6 vehicles, all stopped. The through lanes hold 1 stopped vehicle (in the curb lane) and none in the other two. Checked with start_live, advance(1800) and lane_use('Bruce B Downs & Pine', 'SB'), seed 1.",
-   "setup": [
-    [
-     "start_live",
-     {}
-    ],
-    [
-     "advance",
-     {
-      "seconds": 1800
-     }
-    ]
-   ]
+   "id": "BBD_PD_queue_approach",
+   "question": "The Queue spillback assessment simulation is running and is at 1,800 s. Does the southbound approach at Bruce B Downs & USF Pine Dr experience queue spillback?",
+   "answer": "The available storage is 323.3 m, while the queue length was 109.6 m. There is low spillback concern with this 33.9% storage utilization. The queue_spillback_assessment in SUMO was executed using random seed 1, demand, and a simulation time of 1,800 seconds, however these results represent a single simulation snapshot and cannot establish recurring spillback conditions",
+   
+"setup": [
+  ["start_live", {"gui": false, "demand": "demand", "seed": 1}],
+  ["advance", {"seconds": 1800}]
+]
   },
   {
-   "id": "pine_empty_speed",
-   "question": "The Fowler Ave simulation is running and is at 1,800 s. How fast is traffic moving in the empty southbound through lanes at Bruce B Downs & USF Pine Dr?",
-   "answer": "It cannot be said: those lanes have no vehicles, so there is no speed to measure. SUMO's lane mean speed reports 20.12 m/s (45 mph) there, which is the speed limit, not a traffic speed. Checked with lane_use and lane_use_plain at 1,800 s, seed 1.",
-   "setup": [
-    [
-     "start_live",
-     {}
-    ],
-    [
-     "advance",
-     {
-      "seconds": 1800
-     }
-    ]
-   ]
+   "id": "BBD_PD_queue_Intersection",
+   "question": "The simulation is running at 1,800 s. What is the storage utilization of each approach at Bruce B Downs Boulevard & USF Pine Drive, and which approach experiences queue spillback?",
+   "answer": "All three approaches (SB, NB, and WB) returned low spillback concern, with the SB approach having the highest storage utilization of 33.9%, while the NB approach had a storage utilization of 9.5% and the WB approach had a storage utilization of 0.0%. The approach_storage_comparison tool in SUMO was executed using random seed 1, demand set to 'demand', and a simulation time of 1,800 seconds. However, these results represent a single simulation snapshot and cannot establish recurring spillback conditions.",
+   
+"setup": [
+  ["start_live", {"gui": false, "demand": "demand", "seed": 1}],
+  ["advance", {"seconds": 1800}]
+]
   },
   {
-   "id": "mckinley_warmup",
-   "question": "The Fowler Ave simulation is running and is at 300 s. Tell me lane by lane what westbound Fowler at McKinley looks like. Is this reading good for the peak hour?",
-   "answer": "At 300 s, from the median: 2 left-turn lanes with 1 stopped vehicle each, a lane that serves no movement, then 3 through lanes with no vehicles, 1 vehicle at 57 mph, and no vehicles. It is not good for the peak hour: 300 s is in the warm-up, before the analysis hour (900-4500 s), while the network is still filling. Checked with start_live, advance(300) and lane_use('Fowler & McKinley', 'WB'), seed 1.",
-   "setup": [
-    [
-     "start_live",
-     {}
-    ],
-    [
-     "advance",
-     {
-      "seconds": 300
-     }
-    ]
-   ]
+   "id": "Fowler_MC_queue_approach",
+   "question": "The queue spillback assessment simulation is running at 1,800 s. Does the eastbound approach at Fowler Avenue & McKinley Drive experience queue spillback?",
+   "answer": "The available storage is 881.7 m, while the queue length is 35.0 m. There is low spillback concern with this 4.0% storage utilization. The queue_spillback_assessment in SUMO was executed using random seed 1, demand, and a simulation time of 1,800 seconds. However, these results represent a single simulation snapshot and cannot establish recurring spillback conditions.",
+   
+"setup": [
+  ["start_live", {"gui": false, "demand": "demand", "seed": 1}],
+  ["advance", {"seconds": 1800}]
+]
   }
  ]
 }

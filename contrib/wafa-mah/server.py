@@ -38,8 +38,10 @@ ABLATION = os.environ.get('ABLATION', 'full')
 
 MY_INSTRUCTIONS = (
     # ---- your part: what your tools add, and when to use them
-    'For what each lane at a stop line serves and holds, use lane_use: it names lanes by movement, from the '
-    'median to the curb.')
+    'Use queue_spillback_assessment to assess queue storage '
+    'utilization and potential spillback for an individual approach. '
+    'Use approach_storage_comparison to compare and rank storage '
+    'utilization across all available approaches at an intersection.')
 INSTRUCTIONS = base.INSTRUCTIONS + (' ' + MY_INSTRUCTIONS if ABLATION == 'full' else '')
 
 
