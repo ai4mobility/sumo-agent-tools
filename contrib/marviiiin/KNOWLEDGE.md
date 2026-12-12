@@ -33,7 +33,10 @@ The demand in this scenario is synthetic, so the readings describe the model, no
 
 ## AI use
 
-Claude (Opus 5.5) wrote this template, code and card, for the course. The test cases (Pine Dr NB and SB, Leroy
-Collins EB, 1,800 s, seed 1) were found by running the simulation and reading every approach lane by lane, and
-each expected value was checked against TraCI's own readings. In your card, say which AI tools you used and for
-what, and which rules, sources and expected answers you checked yourself.
+Claude Code (Claude Opus 5.5) was used for: setting up the fork, the Python environment and git; writing the code of
+`measure.py`, `tools.py`, `server.py` and `test_tools.py` (the code tests and the structure of the rule tests); the
+draft wording of the tool descriptions, marked DRAFT in `tools.py`; running `contrib/agent_loop.py` for q1-q3; and
+copying the setup, questions, tool calls and answers from the transcripts into AGENT_RUN.md. The task, the person
+and the questions are mine; Claude located the capacity source on my laptop (Traffic Flow Theory course book, 2024,
+Eq. 2.9) after I asked for a capacity rule from that book. Claude did not write DESIGN.md, the rules' test cases,
+the ablation questions and right answers, or the grades.
